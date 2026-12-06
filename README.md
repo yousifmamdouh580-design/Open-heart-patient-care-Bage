@@ -95,3 +95,4 @@
 
 > **طريقة النشر:** GitHub هو مستودع الكود فقط، أما تشغيل الموقع وواجهة API فيكون عبر Vercel. لا تستخدم GitHub Pages لهذا المشروع. ارفع محتويات هذا المجلد إلى جذر المستودع، واجعل Root Directory في Vercel هو `./`.
 > **مهم:** لا يوجد تعريف `functions` مخصص في `vercel.json`؛ يكتشف Vercel `api/app.js` تلقائيًا.
+Deployment update 
