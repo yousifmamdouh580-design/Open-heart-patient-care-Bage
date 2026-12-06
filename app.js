@@ -13,24 +13,43 @@ const SYM = {
   wpain: ['ألم بسيط في الجرح', 0], tired: ['تعب عام', 0], cough: ['سعال', 0]
 };
 
-/* ---------- قاعدة البيانات (Upstash Redis عبر REST) ---------- */
-const kvUrl = () => process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-const kvToken = () => process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+
 async function kv(cmd) {
-  const r = await fetch(kvUrl(), {
+  const url = kvUrl();
+  const token = kvToken();
+
+  if (!url || !token) {
+    throw new Error('Missing Upstash URL or Token');
+  }
+
+  const r = await fetch(url, {
     method: 'POST',
-    headers: { Authorization: 'Bearer ' + kvToken(), 'Content-Type': 'application/json' },
+    headers: {
+      Authorization: 'Bearer ' + token,
+      'Content-Type': 'application/json'
+    },
     body: JSON.stringify(cmd)
   });
-  const j = await r.json();
-  if (j.error) throw new Error('KV: ' + j.error);
+
+  const raw = await r.text();
+
+  let j;
+  try {
+    j = JSON.parse(raw);
+  } catch (e) {
+    throw new Error('Upstash returned invalid response: HTTP ' + r.status);
+  }
+
+  if (!r.ok) {
+    throw new Error('Upstash HTTP ' + r.status + ': ' + (j.error || 'Unknown error'));
+  }
+
+  if (j.error) {
+    throw new Error('KV: ' + j.error);
+  }
+
   return j.result;
 }
-const parse = (s) => { try { return s ? JSON.parse(s) : null; } catch (e) { return null; } };
-const getj = async (k) => parse(await kv(['GET', k]));
-const setj = (k, o) => kv(['SET', k, JSON.stringify(o)]);
-const mgetj = async (keys) => keys.length ? (await kv(['MGET', ...keys])).map(parse) : [];
-
 /* ---------- أدوات مساعدة ---------- */
 function fail(http, message) { const e = new Error(message); e.http = http; throw e; }
 const secret = () => process.env.SECRET;
