@@ -418,17 +418,26 @@ function staffPanels(sa){
  load();POLL=setInterval(load,60000)}
 
 /* ---------- الاستبيان ---------- */
-function lockedSurvey(){return '<div class="panel"><h3>استبيان مدى الاستفادة</h3><p>شاركنا رأيك في الحقيبة بعد تجربتها. يفتح الاستبيان للمرضى المسجلين بعد مرور يومين على إنشاء الحساب.</p><button class="btn" disabled style="opacity:.5;cursor:not-allowed">فتح الاستبيان</button><p class="err">'+NOACCT+'</p></div>'}
 async function ratingForm(el){
- if(!ptok()){el.innerHTML=lockedSurvey();return}
- var r=await api('survey',{},ptok());
- if(!r.ok){el.innerHTML=lockedSurvey();return}
- if(!r.eligible){var h=Math.ceil(r.remainingMs/3600000),txt=h>=24?Math.floor(h/24)+' يوم و'+(h%24)+' ساعة':h+' ساعة';
-  el.innerHTML='<div class="panel"><h3>استبيان مدى الاستفادة</h3><p>حسابك مسجّل. يفتح الاستبيان بعد مرور يومين على التسجيل، لتتمكن من تجربة الحقيبة أولًا.</p><p style="color:var(--brand);font-weight:800">المتبقي: '+txt+' تقريبًا</p></div>';return}
- var p=mk('div','','panel');p.appendChild(mk('h3','استبيان مدى الاستفادة'));p.appendChild(mk('p','شكرًا لاستخدامك الحقيبة. نرجو منك تعبئة الاستبيان لنعرف مدى استفادتك منها.'));
- var a=mk('a','فتح الاستبيان','btn');a.href=/^https:\/\//.test(r.url||'')?r.url:'#';a.target='_blank';a.rel='noopener';a.style.cssText='text-decoration:none;display:inline-block';a.onclick=function(){ls('hc_sv','1')};
- p.appendChild(a);el.appendChild(p)}
+  var p = mk('div', '', 'panel');
 
+  p.appendChild(mk('h3', 'استبيان مدى الاستفادة'));
+
+  p.appendChild(mk('p',
+    'شكرًا لاستخدامك الحقيبة. نرجو منك تعبئة الاستبيان لنعرف مدى استفادتك منها.'
+  ));
+  var a = mk('a', 'فتح الاستبيان', 'btn');
+
+  a.href = 'https://forms.gle/CQsMQGcpuEzDMjK88';
+  a.target = '_blank';
+  a.rel = 'noopener noreferrer';
+  a.style.cssText = 'text-decoration:none;display:inline-block';
+
+  p.appendChild(a);
+
+  el.innerHTML = '';
+  el.appendChild(p);
+}
 /* ---------- إعدادات الصفحة (طاقم العمل) ---------- */
 function pwTool(box,action,idObj){
  var b=mk('button','كلمة سر جديدة','btn');b.style.cssText='margin:0 0 6px;padding:4px 12px;font-size:13px;background:var(--mute)';
